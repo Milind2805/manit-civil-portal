@@ -3,6 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 import { getUserAndRole } from "@/lib/auth";
 import { signOut } from "@/app/actions";
+import { Analytics } from "@vercel/analytics/next";
 
 export const metadata: Metadata = {
   title: "MANIT Civil Portal",
@@ -39,6 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </nav>
         </header>
         <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+        <Analytics />
       </body>
     </html>
   );
