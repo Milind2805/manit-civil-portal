@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+/* Light theme only: the default Next.js template switches to a dark background on
+   dark-mode PCs, which made the text unreadable on our white cards. */
+:root {
+  color-scheme: light;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+}
