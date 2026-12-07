@@ -44,7 +44,7 @@ export default function PrivacyPage() {
       </p>
 
       <h2 className="pt-2 text-lg font-medium">Contact</h2>
-      <p>YOUR_EMAIL_HERE</p>
+      <p>milindsingh316@gmail.com</p>
     </article>
   );
 }
