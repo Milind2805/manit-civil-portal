@@ -1,11 +1,55 @@
 @import "tailwindcss";
 
+/* Palette: drafting ink, hi-vis yellow and the survey-marker colours painted on roads and sites. */
+@theme {
+  --font-sans: var(--font-overpass), ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #0e1b4d;
+  --color-paper: #f4f7ff;
+  --color-grid: #dfe6f8;
+  --color-hivis: #ffd60a;
+  --color-loc-blue: #2f5bff;
+  --color-loc-green: #19b36b;
+  --color-loc-orange: #ff7a1a;
+  --color-loc-pink: #ff4d8d;
+  --color-loc-purple: #7b4dff;
+  --color-loc-red: #d62839;
+  --color-loc-teal: #0fb5ba;
+}
+
 /* Light theme only: the default Next.js template switches to a dark background on
-   dark-mode PCs, which made the text unreadable on our white cards. */
+   dark-mode PCs, which made the text unreadable on white cards. */
 :root {
   color-scheme: light;
 }
 
+/* Engineering graph paper */
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--color-ink);
+}
+
+/* Hard offset shadows: used only on things you can click */
+@utility shadow-stake {
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
+@utility shadow-stake-sm {
+  box-shadow: 2px 2px 0 0 var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-loc-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
