@@ -23,5 +23,12 @@ export default async function Home() {
     else if (r.type === "book") c.book++;
   }
 
-  return <HomeBrowser subjects={(data ?? []) as Subject[]} counts={counts} />;
+  return (
+    <>
+      <HomeBrowser subjects={(data ?? []) as Subject[]} counts={counts} />
+      <p className="mt-12 border-t-2 border-ink/15 pt-5 text-center text-sm font-semibold text-ink/70">
+        Created by <span className="font-extrabold text-ink">Milind Kumar Singh</span>, Civil Engineering, MANIT Bhopal
+      </p>
+    </>
+  );
 }
