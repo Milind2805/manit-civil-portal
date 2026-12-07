@@ -11,7 +11,7 @@ export default async function Home() {
   ]);
 
   if (error) {
-    return <p className="text-red-600">Could not load subjects: {error.message}</p>;
+    return <p role="alert" className="border-2 border-loc-red bg-loc-red/10 p-3 font-bold text-loc-red">Could not load subjects: {error.message}</p>;
   }
 
   const counts: Counts = {};

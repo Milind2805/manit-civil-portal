@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUserAndRole } from "@/lib/auth";
 import { runExtraction } from "./actions";
+import PageHeader from "@/components/PageHeader";
+import { alertError, btnDark, btnGhost, card, emptyBox } from "@/lib/ui";
 
 // Reading a paper with Gemini can take a while
 export const maxDuration = 60;
@@ -21,7 +23,7 @@ export default async function ExtractIndex({
   const { error } = await searchParams;
   const { supabase, user, isStaff } = await getUserAndRole();
   if (!user) redirect("/login");
-  if (!isStaff) return <p className="text-slate-600">Moderators only.</p>;
+  if (!isStaff) return <p className="font-bold">Moderators only.</p>;
 
   const { data } = await supabase
     .from("resources")
@@ -44,43 +46,42 @@ export default async function ExtractIndex({
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link href="/admin" className="text-sm text-slate-500 hover:underline">
-          ← Admin
-        </Link>
-        <h1 className="mt-2 text-2xl font-semibold">Digitise PYQs</h1>
-        <p className="text-sm text-slate-600">
-          Gemini reads an approved PYQ file and suggests the questions and topic tags. You check them before
-          anything is saved. Each file sent uses one request from the free Gemini quota.
-        </p>
-      </div>
+      <PageHeader
+        title="Digitise PYQs"
+        back={{ href: "/admin", label: "Admin" }}
+        subtitle="Gemini reads an approved PYQ file and suggests the questions and topic tags. You check them before anything is saved. Each file sent uses one request from the free Gemini quota."
+      />
 
-      {error && <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && (
+        <p role="alert" className={alertError}>
+          {error}
+        </p>
+      )}
 
       {rows.length === 0 ? (
-        <p className="text-slate-600">No approved PYQ files yet.</p>
+        <div className={emptyBox}>No approved PYQ files yet. Approve an upload first.</div>
       ) : (
-        <ul className="divide-y rounded-lg border bg-white">
+        <ul className="space-y-3">
           {rows.map((r) => {
             const n = counts.get(r.id) ?? 0;
             return (
-              <li key={r.id} className="flex flex-wrap items-center gap-3 p-3">
-                <div className="min-w-0 flex-1">
-                  <div className="truncate font-medium">{r.title}</div>
-                  <div className="text-xs text-slate-500">
-                    {r.subjects?.name ?? ""}
-                    {r.exam_year ? ` · ${r.exam_year}` : ""}
-                    {n > 0 ? ` · ${n} questions saved` : ""}
+              <li key={r.id} className={`${card} flex flex-wrap items-center gap-3 p-3`}>
+                <div className="min-w-0 flex-1 basis-56">
+                  <div className="font-extrabold">{r.title}</div>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-bold">
+                    <span className="text-ink/70">{r.subjects?.name ?? ""}</span>
+                    {r.exam_year ? <span className="rounded-full bg-loc-blue/15 px-2 py-0.5">{r.exam_year}</span> : null}
+                    {n > 0 && <span className="rounded-full bg-loc-green/20 px-2 py-0.5">{n} questions saved</span>}
                   </div>
                 </div>
                 {draftIds.has(r.id) && (
-                  <Link href={`/admin/extract/${r.id}`} className="rounded border px-3 py-1 text-sm hover:bg-slate-100">
+                  <Link href={`/admin/extract/${r.id}`} className={btnGhost}>
                     Continue review
                   </Link>
                 )}
                 <form action={runExtraction}>
                   <input type="hidden" name="resource_id" value={r.id} />
-                  <button className="rounded bg-slate-900 px-3 py-1 text-sm text-white hover:bg-slate-700">
+                  <button className={btnDark}>
                     {n > 0 || draftIds.has(r.id) ? "Extract again" : "Extract questions"}
                   </button>
                 </form>

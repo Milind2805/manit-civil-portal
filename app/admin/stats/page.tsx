@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
 import { getUserAndRole } from "@/lib/auth";
+import PageHeader from "@/components/PageHeader";
+import DimLine from "@/components/DimLine";
+import { alertError, card, emptyBox } from "@/lib/ui";
 
 type Day = { day: string; n: number };
 type Stats = {
@@ -18,34 +21,37 @@ type Stats = {
 
 function Card({ label, value, hint }: { label: string; value: number | string; hint?: string }) {
   return (
-    <div className="rounded-lg border bg-white p-4">
-      <div className="text-2xl font-semibold">{value}</div>
-      <div className="text-sm text-slate-600">{label}</div>
-      {hint && <div className="mt-1 text-xs text-slate-400">{hint}</div>}
+    <div className={`${card} p-4`}>
+      <div className="text-3xl font-black tracking-tight">{value}</div>
+      <div className="mt-1 text-sm font-bold text-ink/80">{label}</div>
+      {hint && <div className="mt-1 text-xs font-semibold text-ink/60">{hint}</div>}
     </div>
   );
 }
 
-function Bars({ title, data }: { title: string; data: Day[] }) {
+function Bars({ title, data, bar }: { title: string; data: Day[]; bar: string }) {
   const max = Math.max(1, ...data.map((d) => d.n));
   return (
     <section>
-      <h2 className="mb-2 text-lg font-medium">{title}</h2>
-      <div className="rounded-lg border bg-white p-4">
+      <div className="mb-3 flex items-center gap-3">
+        <h2 className="text-xl font-black tracking-tight">{title}</h2>
+        <DimLine className="hidden flex-1 sm:block" />
+      </div>
+      <div className={`${card} p-4`}>
         <div className="flex h-32 items-end gap-1">
           {data.map((d) => (
             <div key={d.day} className="flex flex-1 flex-col items-center justify-end" title={`${d.day}: ${d.n}`}>
-              <span className="text-[10px] text-slate-500">{d.n > 0 ? d.n : ""}</span>
+              <span className="text-xs font-bold">{d.n > 0 ? d.n : ""}</span>
               <div
-                className="w-full rounded-t bg-slate-700"
-                style={{ height: `${Math.max(d.n > 0 ? 4 : 1, Math.round((d.n / max) * 96))}px` }}
+                className={`w-full border-2 border-ink ${bar}`}
+                style={{ height: `${Math.max(d.n > 0 ? 6 : 2, Math.round((d.n / max) * 88))}px` }}
               />
             </div>
           ))}
         </div>
         <div className="mt-1 flex gap-1">
           {data.map((d) => (
-            <span key={d.day} className="flex-1 text-center text-[10px] text-slate-400">
+            <span key={d.day} className="flex-1 text-center text-xs font-semibold text-ink/60">
               {d.day.slice(8)}
             </span>
           ))}
@@ -58,12 +64,12 @@ function Bars({ title, data }: { title: string; data: Day[] }) {
 export default async function StatsPage() {
   const { supabase, user, isStaff } = await getUserAndRole();
   if (!user) redirect("/login");
-  if (!isStaff) return <p className="text-slate-600">Moderators only.</p>;
+  if (!isStaff) return <p className="font-bold">Moderators only.</p>;
 
   const { data, error } = await supabase.rpc("admin_stats");
   if (error || !data) {
     return (
-      <p className="text-red-600">
+      <p role="alert" className={alertError}>
         Could not load stats. Run 004_analytics_and_upload_safety.sql in Supabase first.
         {error ? ` (${error.message})` : ""}
       </p>
@@ -73,7 +79,7 @@ export default async function StatsPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-semibold">Usage</h1>
+      <PageHeader title="Usage" subtitle="Who is signing in and what they download." />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Card label="Accounts" value={s.users_total} />
@@ -93,29 +99,32 @@ export default async function StatsPage() {
         />
       </div>
 
-      <Bars title="Downloads per day (last 14 days)" data={s.downloads_by_day} />
-      <Bars title="New accounts per day (last 14 days)" data={s.signups_by_day} />
+      <Bars title="Downloads per day, last 14 days" data={s.downloads_by_day} bar="bg-loc-blue" />
+      <Bars title="New accounts per day, last 14 days" data={s.signups_by_day} bar="bg-loc-pink" />
 
       <section>
-        <h2 className="mb-2 text-lg font-medium">Most downloaded</h2>
+        <div className="mb-3 flex items-center gap-3">
+          <h2 className="text-xl font-black tracking-tight">Most downloaded</h2>
+          <DimLine className="hidden flex-1 sm:block" />
+        </div>
         {s.top_resources.length === 0 ? (
-          <p className="text-slate-600">No downloads yet.</p>
+          <div className={emptyBox}>No downloads yet.</div>
         ) : (
-          <ul className="divide-y rounded-lg border bg-white">
+          <ul className={`${card} divide-y-2 divide-ink/15`}>
             {s.top_resources.map((r, i) => (
-              <li key={i} className="flex items-center gap-3 p-3 text-sm">
-                <span className="min-w-0 flex-1 truncate">
+              <li key={i} className="flex items-center gap-3 p-3 text-sm font-bold">
+                <span className="min-w-0 flex-1">
                   {r.title}
-                  {r.subject ? <span className="text-slate-500"> · {r.subject}</span> : null}
+                  {r.subject ? <span className="font-semibold text-ink/70">, {r.subject}</span> : null}
                 </span>
-                <span className="text-slate-500">{r.download_count}</span>
+                <span className="rounded-full bg-hivis px-2 py-0.5 text-xs">{r.download_count}</span>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-sm font-semibold text-ink/70">
         Page views and unique visitors are in the Vercel dashboard, under Analytics.
       </p>
     </div>

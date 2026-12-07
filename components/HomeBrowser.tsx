@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import Contours from "@/components/Contours";
 import DimLine from "@/components/DimLine";
 import { semTheme } from "@/lib/theme";
+import { sortSubjects } from "@/lib/subjects";
 import type { Subject } from "@/lib/types";
 
 export type Counts = Record<number, { pyq: number; notes: number; book: number; total: number }>;
@@ -21,7 +22,7 @@ export default function HomeBrowser({ subjects, counts }: { subjects: Subject[];
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const matches = subjects.filter((s) => {
+    const matches = sortSubjects(subjects).filter((s) => {
       if (sem !== null && s.semester !== sem) return false;
       if (!q) return true;
       return `${s.name} ${s.code ?? ""} ${s.category ?? ""}`.toLowerCase().includes(q);

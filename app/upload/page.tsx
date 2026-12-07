@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Subject } from "@/lib/types";
+import PageHeader from "@/components/PageHeader";
+import { sortSubjects } from "@/lib/subjects";
 import UploadForm from "./UploadForm";
 
 export default async function UploadPage({
@@ -9,20 +11,15 @@ export default async function UploadPage({
 }) {
   const { subject } = await searchParams;
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("subjects")
-    .select("*")
-    .eq("branch", "civil")
-    .order("semester")
-    .order("name");
+  const { data } = await supabase.from("subjects").select("*").eq("branch", "civil");
 
   return (
-    <div className="mx-auto max-w-lg">
-      <h1 className="text-2xl font-semibold">Upload a resource</h1>
-      <p className="mb-6 text-sm text-slate-600">
-        Uploads are reviewed by a moderator before they appear on the site.
-      </p>
-      <UploadForm subjects={(data ?? []) as Subject[]} defaultSubject={subject} />
+    <div className="mx-auto max-w-xl space-y-6">
+      <PageHeader
+        title="Upload a resource"
+        subtitle="A moderator checks every upload before it appears on the site."
+      />
+      <UploadForm subjects={sortSubjects((data ?? []) as Subject[])} defaultSubject={subject} />
     </div>
   );
 }

@@ -2,6 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUserAndRole } from "@/lib/auth";
 import { reviewResource, rejectAndBlock } from "@/app/actions";
+import PageHeader from "@/components/PageHeader";
+import DimLine from "@/components/DimLine";
+import { btnApprove, btnDanger, btnGhost, btnPrimary, card, emptyBox } from "@/lib/ui";
 
 type Row = {
   id: string;
@@ -21,7 +24,7 @@ type ReportRow = {
 export default async function AdminPage() {
   const { supabase, user, isStaff } = await getUserAndRole();
   if (!user) redirect("/login");
-  if (!isStaff) return <p className="text-slate-600">Moderators only.</p>;
+  if (!isStaff) return <p className="font-bold">Moderators only.</p>;
 
   const { data: pending } = await supabase
     .from("resources")
@@ -40,58 +43,51 @@ export default async function AdminPage() {
 
   return (
     <div className="space-y-10">
+      <PageHeader
+        title={`Pending uploads (${rows.length})`}
+        subtitle="Preview each file, then approve or reject it. Nothing is shown to students until you approve it."
+      >
+        <Link href="/admin/extract" className={btnPrimary}>
+          Digitise PYQs
+        </Link>
+      </PageHeader>
+
       <section>
-        <div className="flex items-baseline justify-between gap-3">
-          <h1 className="text-2xl font-semibold">Pending uploads ({rows.length})</h1>
-          <Link href="/admin/extract" className="text-sm text-slate-600 underline hover:text-slate-900">
-            Digitise PYQs →
-          </Link>
-        </div>
         {rows.length === 0 ? (
-          <p className="mt-2 text-slate-600">Nothing to review.</p>
+          <div className={emptyBox}>Nothing to review. New uploads will show up here.</div>
         ) : (
-          <ul className="mt-4 divide-y rounded-lg border bg-white">
+          <ul className="space-y-3">
             {rows.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-3 p-3">
-                <div className="min-w-0 flex-1">
-                  <div className="truncate font-medium">{r.title}</div>
-                  <div className="text-xs text-slate-500">
-                    {r.subjects ? `Sem ${r.subjects.semester} · ${r.subjects.name} · ` : ""}
-                    {r.type}
-                    {r.exam_year ? ` · ${r.exam_year}` : ""}
+              <li key={r.id} className={`${card} flex flex-wrap items-center gap-3 p-3`}>
+                <div className="min-w-0 flex-1 basis-56">
+                  <div className="font-extrabold">{r.title}</div>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-bold">
+                    <span className="rounded-full bg-hivis px-2 py-0.5 capitalize">{r.type === "pyq" ? "PYQ" : r.type}</span>
+                    {r.exam_year ? <span className="rounded-full bg-loc-blue/15 px-2 py-0.5">{r.exam_year}</span> : null}
+                    {r.subjects && (
+                      <span className="text-ink/70">
+                        Sem {r.subjects.semester}, {r.subjects.name}
+                      </span>
+                    )}
                   </div>
                 </div>
-                <a
-                  href={`/api/download/${r.id}`}
-                  target="_blank"
-                  className="rounded border px-3 py-1 text-sm hover:bg-slate-100"
-                >
+                <a href={`/api/download/${r.id}`} target="_blank" className={btnGhost}>
                   Preview
                 </a>
                 <form action={reviewResource} className="flex gap-2">
                   <input type="hidden" name="id" value={r.id} />
-                  <button
-                    name="decision"
-                    value="approved"
-                    className="rounded bg-green-700 px-3 py-1 text-sm text-white hover:bg-green-600"
-                  >
+                  <button name="decision" value="approved" className={btnApprove}>
                     Approve
                   </button>
-                  <button
-                    name="decision"
-                    value="rejected"
-                    className="rounded bg-red-700 px-3 py-1 text-sm text-white hover:bg-red-600"
-                  >
+                  <button name="decision" value="rejected" className={btnDanger}>
                     Reject
                   </button>
                 </form>
-                <details className="text-sm">
-                  <summary className="cursor-pointer text-slate-500">More</summary>
+                <details className="w-full text-sm">
+                  <summary className="cursor-pointer font-bold underline underline-offset-2">More options</summary>
                   <form action={rejectAndBlock} className="mt-2">
                     <input type="hidden" name="id" value={r.id} />
-                    <button className="rounded border border-red-700 px-2 py-1 text-red-700 hover:bg-red-50">
-                      Reject, delete file and block uploader
-                    </button>
+                    <button className={btnDanger}>Reject, delete file and block uploader</button>
                   </form>
                 </details>
               </li>
@@ -101,15 +97,19 @@ export default async function AdminPage() {
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold">Recent reports</h2>
+        <div className="mb-4 flex items-center gap-3">
+          <h2 className="text-2xl font-black tracking-tight">Recent reports</h2>
+          <DimLine className="flex-1" />
+          <span className="text-sm font-bold">{reportRows.length}</span>
+        </div>
         {reportRows.length === 0 ? (
-          <p className="mt-2 text-slate-600">No reports.</p>
+          <div className={emptyBox}>No reports. Students can report a problem from any file.</div>
         ) : (
-          <ul className="mt-4 divide-y rounded-lg border bg-white">
+          <ul className="space-y-3">
             {reportRows.map((r) => (
-              <li key={r.id} className="p-3 text-sm">
-                <span className="font-medium">{r.resources?.title ?? "(deleted resource)"}</span>
-                <span className="text-slate-500"> — {r.reason || "no reason given"}</span>
+              <li key={r.id} className={`${card} p-3 text-sm`}>
+                <span className="font-extrabold">{r.resources?.title ?? "(deleted resource)"}</span>
+                <span className="text-ink/70">: {r.reason || "no reason given"}</span>
               </li>
             ))}
           </ul>

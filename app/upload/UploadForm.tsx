@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { RESOURCE_TYPES, type Subject } from "@/lib/types";
+import { alertError, alertOk, btnPrimary, card, field } from "@/lib/ui";
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const ALLOWED = ["application/pdf", "image/jpeg", "image/png"];
@@ -40,7 +41,6 @@ export default function UploadForm({
       return setMsg({ ok: false, text: "You are signed out. Please log in again." });
     }
 
-    const { data: isStaff } = await supabase.rpc("is_staff");
     const ext = file.name.split(".").pop()?.toLowerCase() || "pdf";
     const path = `${user.id}/${crypto.randomUUID()}.${ext}`; // folder must be the user's id (storage policy)
 
@@ -58,7 +58,7 @@ export default function UploadForm({
       exam_year: type === "pyq" ? examYear : null,
       file_path: path,
       uploader_id: user.id,
-      status: isStaff ? "approved" : "pending",
+      status: "pending",
     });
 
     if (ins.error) {
@@ -70,35 +70,43 @@ export default function UploadForm({
     form.reset();
     setType("pyq");
     setBusy(false);
-    setMsg({ok: true,text: isStaff ? "Uploaded and published." : "Uploaded. A moderator will review it soon.",});
+    setMsg({ ok: true, text: "Uploaded. A moderator will review it soon." });
   }
 
-  const field = "mt-1 w-full rounded border bg-white px-3 py-2";
+  const label = "block text-sm font-extrabold";
+  const input = `${field} mt-1`;
+  const semesters = Array.from(new Set(subjects.map((s) => s.semester))).sort((a, b) => a - b);
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
-      <label className="block text-sm font-medium">
+    <form onSubmit={onSubmit} className={`${card} space-y-5 p-5`}>
+      <label className={label}>
         Subject
-        <select name="subject_id" required defaultValue={defaultSubject ?? ""} className={field}>
+        <select name="subject_id" required defaultValue={defaultSubject ?? ""} className={input}>
           <option value="" disabled>
             Select a subject
           </option>
-          {subjects.map((s) => (
-            <option key={s.id} value={s.id}>
-              Sem {s.semester} – {s.name}
-            </option>
+          {semesters.map((n) => (
+            <optgroup key={n} label={`Semester ${n}`}>
+              {subjects
+                .filter((s) => s.semester === n)
+                .map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+            </optgroup>
           ))}
         </select>
       </label>
 
-      <label className="block text-sm font-medium">
+      <label className={label}>
         Type
         <select
           name="type"
           required
           value={type}
           onChange={(e) => setType(e.target.value)}
-          className={field}
+          className={input}
         >
           {RESOURCE_TYPES.map((t) => (
             <option key={t.value} value={t.value}>
@@ -108,31 +116,39 @@ export default function UploadForm({
         </select>
       </label>
 
-      <label className="block text-sm font-medium">
+      <label className={label}>
         Title
-        <input name="title" required maxLength={150} placeholder="e.g. End Sem 2024" className={field} />
+        <input name="title" required maxLength={150} placeholder="e.g. End Sem 2024" className={input} />
       </label>
 
       {type === "pyq" && (
-        <label className="block text-sm font-medium">
+        <label className={label}>
           Exam year
-          <input name="exam_year" type="number" min={2000} max={2100} className={field} />
+          <input name="exam_year" type="number" min={2000} max={2100} placeholder="e.g. 2025" className={input} />
         </label>
       )}
 
-      <label className="block text-sm font-medium">
-        File (PDF / JPG / PNG, max 20 MB)
-        <input name="file" type="file" accept=".pdf,image/jpeg,image/png" required className={field} />
+      <label className={label}>
+        File
+        <span className="block text-xs font-semibold text-ink/70">PDF, JPG or PNG, up to 20 MB</span>
+        <input
+          name="file"
+          type="file"
+          accept=".pdf,image/jpeg,image/png"
+          required
+          className={`${input} file:mr-3 file:border-2 file:border-ink file:bg-hivis file:px-3 file:py-1 file:font-bold file:text-ink`}
+        />
       </label>
 
-      <button
-        disabled={busy}
-        className="rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700 disabled:opacity-50"
-      >
-        {busy ? "Uploading…" : "Upload"}
+      <button disabled={busy} className={`${btnPrimary} px-5 py-2.5 text-base`}>
+        {busy ? "Uploading…" : "Upload for review"}
       </button>
 
-      {msg && <p className={msg.ok ? "text-green-700" : "text-red-600"}>{msg.text}</p>}
+      {msg && (
+        <p role={msg.ok ? "status" : "alert"} className={msg.ok ? alertOk : alertError}>
+          {msg.text}
+        </p>
+      )}
     </form>
   );
 }

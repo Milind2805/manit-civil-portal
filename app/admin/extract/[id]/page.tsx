@@ -1,14 +1,15 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getUserAndRole } from "@/lib/auth";
 import type { Extraction } from "@/lib/gemini";
 import { saveQuestions, discardDraft } from "../actions";
+import PageHeader from "@/components/PageHeader";
+import { btnDanger, btnPrimary, card, fieldSm } from "@/lib/ui";
 
 export default async function ReviewDraft({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, user, isStaff } = await getUserAndRole();
   if (!user) redirect("/login");
-  if (!isStaff) return <p className="text-slate-600">Moderators only.</p>;
+  if (!isStaff) return <p className="font-bold">Moderators only.</p>;
 
   const { data: draft } = await supabase
     .from("extraction_drafts")
@@ -25,28 +26,23 @@ export default async function ReviewDraft({ params }: { params: Promise<{ id: st
   const result = draft.result as Extraction;
   const subject = (resource?.subjects as unknown as { name: string } | null)?.name ?? "";
 
-  const field = "rounded border bg-white px-2 py-1 text-sm";
+  const field = fieldSm;
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link href="/admin/extract" className="text-sm text-slate-500 hover:underline">
-          ← Digitise PYQs
-        </Link>
-        <h1 className="mt-2 text-2xl font-semibold">Check the questions</h1>
-        <p className="text-sm text-slate-600">
-          {resource?.title} · {subject} · suggested by {draft.model}. Compare each one with the original paper, fix
-          anything wrong, untick any that should not be saved, then save.
-        </p>
-      </div>
+      <PageHeader
+        title="Check the questions"
+        back={{ href: "/admin/extract", label: "Digitise PYQs" }}
+        subtitle={`${[resource?.title, subject].filter(Boolean).join(", ")}${resource?.title || subject ? ". " : ""}Suggested by ${draft.model}. Compare each one with the original paper, fix anything wrong, untick any that should not be saved, then save.`}
+      />
 
       <form action={saveQuestions} className="space-y-4">
         <input type="hidden" name="resource_id" value={draft.resource_id} />
         <input type="hidden" name="subject_id" value={draft.subject_id} />
         <input type="hidden" name="count" value={result.questions.length} />
 
-        <div className="flex flex-wrap gap-3 rounded-lg border bg-white p-3">
-          <label className="text-sm font-medium">
+        <div className={`${card} flex flex-wrap gap-3 p-3`}>
+          <label className="text-sm font-extrabold">
             Paper name
             <input
               name="source"
@@ -57,7 +53,7 @@ export default async function ReviewDraft({ params }: { params: Promise<{ id: st
               className={`${field} mt-1 block w-64`}
             />
           </label>
-          <label className="text-sm font-medium">
+          <label className="text-sm font-extrabold">
             Year
             <input name="exam_year" type="number" defaultValue={result.exam_year ?? ""} className={`${field} mt-1 block w-24`} />
           </label>
@@ -65,10 +61,10 @@ export default async function ReviewDraft({ params }: { params: Promise<{ id: st
 
         <ul className="space-y-3">
           {result.questions.map((q, i) => (
-            <li key={i} className="space-y-2 rounded-lg border bg-white p-3">
+            <li key={i} className={`${card} space-y-2 p-3`}>
               <input type="hidden" name={`orig_${i}`} value={q.topic ?? ""} />
               <input type="hidden" name={`conf_${i}`} value={q.confidence} />
-              <div className="flex flex-wrap items-center gap-3 text-sm">
+              <div className="flex flex-wrap items-center gap-3 text-sm font-bold">
                 <label className="flex items-center gap-1">
                   <input type="checkbox" name={`include_${i}`} defaultChecked /> Save
                 </label>
@@ -84,19 +80,19 @@ export default async function ReviewDraft({ params }: { params: Promise<{ id: st
                   <input type="checkbox" name={`review_${i}`} defaultChecked={q.needs_review} /> Needs checking
                 </label>
                 <span
-                  className={`rounded px-2 py-0.5 text-xs ${
+                  className={`rounded-full border-2 px-2 py-0.5 text-xs font-bold ${
                     q.confidence === "high"
-                      ? "bg-green-100 text-green-800"
+                      ? "border-ink bg-loc-green/25"
                       : q.confidence === "medium"
-                        ? "bg-amber-100 text-amber-800"
-                        : "bg-red-100 text-red-800"
+                        ? "border-ink bg-hivis"
+                        : "border-loc-red bg-loc-red/10 text-loc-red"
                   }`}
                 >
                   {q.confidence} confidence
                 </span>
               </div>
               <textarea name={`text_${i}`} defaultValue={q.text} rows={4} className={`${field} w-full`} />
-              <div className="flex flex-wrap gap-3 text-sm">
+              <div className="flex flex-wrap gap-3 text-sm font-bold">
                 <label>
                   Topic{" "}
                   <select name={`topic_${i}`} defaultValue={q.topic ?? ""} className={field}>
@@ -125,13 +121,13 @@ export default async function ReviewDraft({ params }: { params: Promise<{ id: st
         </ul>
 
         <div className="flex gap-3">
-          <button className="rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700">Save to question bank</button>
+          <button className={`${btnPrimary} px-5 py-2.5 text-base`}>Save to question bank</button>
         </div>
       </form>
 
       <form action={discardDraft}>
         <input type="hidden" name="resource_id" value={draft.resource_id} />
-        <button className="rounded border px-3 py-1 text-sm text-slate-600 hover:bg-slate-100">Discard this draft</button>
+        <button className={btnDanger}>Discard this draft</button>
       </form>
     </div>
   );
