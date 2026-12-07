@@ -21,14 +21,18 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!resource) return new NextResponse("Not found", { status: 404 });
 
   const admin = createAdminClient();
+  const approved = resource.status === "approved";
+  // Approved files are always sent as a download (never rendered in the browser).
+  // Pending files stay inline so moderators can preview them before deciding.
   const { data: signed, error } = await admin.storage
     .from("resources")
-    .createSignedUrl(resource.file_path, 60);
+    .createSignedUrl(resource.file_path, 60, approved ? { download: true } : undefined);
   if (error || !signed) return new NextResponse("Could not create link", { status: 500 });
 
   // Only count real downloads of approved files (not staff previews of pending ones)
-  if (resource.status === "approved") {
+  if (approved) {
     await admin.rpc("increment_download", { rid: resource.id });
+    await admin.from("download_events").insert({ resource_id: resource.id, user_id: user.id });
   }
   return NextResponse.redirect(signed.signedUrl);
 }

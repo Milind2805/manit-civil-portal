@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getUserAndRole } from "@/lib/auth";
-import { reviewResource } from "@/app/actions";
+import { reviewResource, rejectAndBlock } from "@/app/actions";
 
 type Row = {
   id: string;
@@ -79,6 +79,15 @@ export default async function AdminPage() {
                     Reject
                   </button>
                 </form>
+                <details className="text-sm">
+                  <summary className="cursor-pointer text-slate-500">More</summary>
+                  <form action={rejectAndBlock} className="mt-2">
+                    <input type="hidden" name="id" value={r.id} />
+                    <button className="rounded border border-red-700 px-2 py-1 text-red-700 hover:bg-red-50">
+                      Reject, delete file and block uploader
+                    </button>
+                  </form>
+                </details>
               </li>
             ))}
           </ul>
