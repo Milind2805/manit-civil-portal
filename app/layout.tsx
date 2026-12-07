@@ -26,15 +26,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   Upload
                 </Link>
                 {isStaff && (
-                  <>
-                    <Link href="/admin" className="text-slate-600 hover:text-slate-900">
-                      Admin
-                    </Link>
-                    <Link href="/admin/stats" className="text-slate-600 hover:text-slate-900">
-                      Stats
-                    </Link>
-                   </>
-                  )}
+                  <Link href="/admin" className="text-slate-600 hover:text-slate-900">
+                    Admin
+                  </Link>
+                )}
                 <span className="ml-auto text-slate-500">{name}</span>
                 <form action={signOut}>
                   <button className="rounded border px-2 py-1 hover:bg-slate-100">Sign out</button>

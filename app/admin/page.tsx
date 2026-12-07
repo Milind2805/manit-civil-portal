@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUserAndRole } from "@/lib/auth";
 import { reviewResource, rejectAndBlock } from "@/app/actions";
@@ -40,7 +41,12 @@ export default async function AdminPage() {
   return (
     <div className="space-y-10">
       <section>
-        <h1 className="text-2xl font-semibold">Pending uploads ({rows.length})</h1>
+        <div className="flex items-baseline justify-between gap-3">
+          <h1 className="text-2xl font-semibold">Pending uploads ({rows.length})</h1>
+          <Link href="/admin/extract" className="text-sm text-slate-600 underline hover:text-slate-900">
+            Digitise PYQs →
+          </Link>
+        </div>
         {rows.length === 0 ? (
           <p className="mt-2 text-slate-600">Nothing to review.</p>
         ) : (
