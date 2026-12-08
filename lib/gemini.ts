@@ -16,7 +16,7 @@ export type Extraction = {
   questions: ExtractedQuestion[];
 };
 
-export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 const BASE = process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com";
 
 export class GeminiError extends Error {

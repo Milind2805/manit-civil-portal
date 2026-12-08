@@ -1,9 +1,17 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Subject } from "@/lib/types";
 import HomeBrowser, { type Counts } from "@/components/HomeBrowser";
+import Landing from "@/components/Landing";
+import Link from "next/link";
 
 export default async function Home() {
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  // Visitors who are not signed in see a public page that explains what the site is (Google checks this page).
+  if (!user) return <Landing />;
+
   const [{ data, error }, { data: res }] = await Promise.all([
     supabase.from("subjects").select("*").eq("branch", "civil").order("semester").order("category").order("name"),
     // Approved files only (RLS), used for the little "4 PYQs" chips. Fine for a few thousand files.
@@ -28,6 +36,10 @@ export default async function Home() {
       <HomeBrowser subjects={(data ?? []) as Subject[]} counts={counts} />
       <p className="mt-12 border-t-2 border-ink/15 pt-5 text-center text-sm font-semibold text-ink/70">
         Created by <span className="font-extrabold text-ink">Milind Kumar Singh</span>, Civil Engineering, MANIT Bhopal
+        {" | "}
+        <Link href="/privacy" className="font-bold underline">
+          Privacy policy
+        </Link>
       </p>
     </>
   );

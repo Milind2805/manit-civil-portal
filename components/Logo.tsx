@@ -16,6 +16,7 @@ export default function Logo() {
       <LogoMark />
       <span className="text-xl font-black leading-none tracking-tight">
         MANIT <span className="text-loc-blue">Civil</span>
+        <span className="hidden sm:inline"> Portal</span>
       </span>
     </span>
   );

@@ -18,7 +18,7 @@ const overpass = localFont({
 
 export const metadata: Metadata = {
   title: "MANIT Civil Portal",
-  description: "PYQs, notes and books for civil engineering students",
+  description: "A free study website for Civil Engineering students at MANIT Bhopal: past exam papers, notes, books and topic-wise revision.",
   verification: { google: "eceVz-Z1nVBR0vR25gtrbavx7BoUBK9zIAR9oki2pIc" },
 };
 

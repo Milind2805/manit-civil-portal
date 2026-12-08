@@ -2,11 +2,16 @@ import Link from "next/link";
 import Contours from "@/components/Contours";
 import GoogleButton from "./GoogleButton";
 
+<<<<<<< HEAD
 const PERKS = [
   { dot: "bg-hivis", title: "PYQs from every semester", body: "Download past papers by subject and year." },
   { dot: "bg-loc-pink", title: "Revise by topic", body: "See which topics keep coming back in the exams." },
   { dot: "bg-loc-green", title: "Notes and books from classmates", body: "Every upload is checked by a moderator first." },
 ];
+=======
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+>>>>>>> 848e66e (Add privacy page)
 
 export default async function LoginPage({
   searchParams,
@@ -16,6 +21,7 @@ export default async function LoginPage({
   const { error } = await searchParams;
 
   return (
+<<<<<<< HEAD
     <div className="mx-auto mt-2 grid max-w-4xl overflow-hidden border-2 border-ink bg-white shadow-stake md:mt-10 md:grid-cols-5">
       <section className="relative bg-ink p-6 text-white md:col-span-3 md:p-10">
         <Contours className="text-white/15" />
@@ -58,6 +64,26 @@ export default async function LoginPage({
           .
         </p>
       </section>
+=======
+    <div className="mx-auto mt-24 max-w-sm rounded-lg border bg-white p-8 text-center shadow-sm">
+      <h1 className="text-xl font-semibold">MANIT Civil Portal</h1>
+      <p className="mt-2 text-sm text-slate-600">
+        PYQs, notes and books for civil engineering students.
+      </p>
+      <button
+        onClick={signIn}
+        className="mt-6 w-full rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700"
+      >
+        Continue with Google
+      </button>
+      <p className="mt-4 text-xs text-slate-500">
+        By continuing you agree to our{" "}
+        <Link href="/privacy" className="underline">
+          privacy policy
+        </Link>
+        .
+      </p>
+>>>>>>> 848e66e (Add privacy page)
     </div>
   );
 }
