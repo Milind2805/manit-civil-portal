@@ -5,6 +5,13 @@ import DimLine from "@/components/DimLine";
 import { alertError, card, emptyBox } from "@/lib/ui";
 
 type Day = { day: string; n: number };
+type NewUser = {
+  email: string | null;
+  name: string | null;
+  role: string | null;
+  created_at: string;
+  last_sign_in_at: string | null;
+};
 type Stats = {
   users_total: number;
   users_new_7d: number;
@@ -61,6 +68,11 @@ function Bars({ title, data, bar }: { title: string; data: Day[]; bar: string })
   );
 }
 
+const when = (iso: string | null) =>
+  iso
+    ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
+    : "never";
+
 export default async function StatsPage() {
   const { supabase, user, isStaff } = await getUserAndRole();
   if (!user) redirect("/login");
@@ -76,6 +88,10 @@ export default async function StatsPage() {
     );
   }
   const s = data as Stats;
+
+  // Only admins get rows back (009_admin_recent_users.sql). Moderators, or a missing function, just hide this section.
+  const { data: usersData } = await supabase.rpc("admin_recent_users", { p_limit: 100 });
+  const newUsers = Array.isArray(usersData) ? (usersData as NewUser[]) : [];
 
   return (
     <div className="space-y-8">
@@ -101,6 +117,33 @@ export default async function StatsPage() {
 
       <Bars title="Downloads per day, last 14 days" data={s.downloads_by_day} bar="bg-loc-blue" />
       <Bars title="New accounts per day, last 14 days" data={s.signups_by_day} bar="bg-loc-pink" />
+
+      {newUsers.length > 0 && (
+        <section>
+          <div className="mb-3 flex items-center gap-3">
+            <h2 className="text-xl font-black tracking-tight">Newest accounts</h2>
+            <DimLine className="hidden flex-1 sm:block" />
+            <span className="text-sm font-bold">{newUsers.length} shown</span>
+          </div>
+          <ul className={`${card} divide-y-2 divide-ink/15`}>
+            {newUsers.map((u, i) => (
+              <li key={i} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3 text-sm">
+                <span className="min-w-0 flex-1 basis-60 break-all font-extrabold">{u.email ?? "(no email)"}</span>
+                <span className="font-semibold text-ink/80">{u.name && u.name !== u.email ? u.name : ""}</span>
+                {u.role && u.role !== "student" && (
+                  <span className="rounded-full bg-hivis px-2 py-0.5 text-xs font-bold capitalize">{u.role}</span>
+                )}
+                <span className="text-xs font-semibold text-ink/70">
+                  Joined {when(u.created_at)}, last sign-in {when(u.last_sign_in_at)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-sm font-semibold text-ink/70">
+            Only admins see this list. Please do not share these emails.
+          </p>
+        </section>
+      )}
 
       <section>
         <div className="mb-3 flex items-center gap-3">
