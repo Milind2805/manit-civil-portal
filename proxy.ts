@@ -26,9 +26,10 @@ export async function proxy(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() verifies the token locally when the project uses asymmetric JWT keys,
+  // so most requests skip a round trip to Supabase. It also refreshes an expiring session.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? data.claims : null;
 
   const path = request.nextUrl.pathname;
   const isPublic =
